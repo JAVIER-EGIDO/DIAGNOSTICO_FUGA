@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Facturación Fantasma — IA Connectia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f7faff;
+    --mist:#e7f0ff;
+    --paper:#ffffff;
+    --ink:#121826;
+    --ink-soft:#5b6478;
+    --ink-faint:#9aa3b8;
+    --line:#dfe6f5;
+    --blue:#2f5bff;
+    --blue-dim:#eaf0ff;
+    --green:#00bb88;
+    --green-dim:#e3fbf2;
+    --amber:#f2a93b;
+    --amber-dim:#fff3e0;
+    --red:#ee4658;
+    --red-dim:#fdeaec;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --radius-sm:9px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    background: radial-gradient(120% 140% at 8% -10%, var(--mist) 0%, var(--cream) 55%, #eef3ff 100%);
+    color:var(--ink);
+    min-height:100vh;
+    padding:48px 20px 80px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{ max-width:1080px; margin:0 auto; }
+
+  /* ---------- HEADER ---------- */
+  header{ text-align:center; margin-bottom:40px; }
+
+  .brandmark{
+    display:inline-flex; align-items:center; gap:9px;
+    margin-bottom:22px;
+  }
+  .brandmark svg{ width:30px; height:30px; flex-shrink:0; }
+  .brandmark span{
+    font-weight:800; font-size:16px; letter-spacing:-0.01em; color:var(--ink);
+  }
+  .brandmark span em{ font-style:normal; color:var(--green); }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--blue-dim); color:var(--blue);
+    border:1px solid #d4e0ff;
+    border-radius:100px; padding:7px 16px;
+    font-size:11px; font-weight:700; letter-spacing:0.09em; text-transform:uppercase;
+    margin-bottom:18px;
+  }
+
+  h1{
+    font-size:clamp(28px, 4.4vw, 46px);
+    font-weight:800; line-height:1.12; letter-spacing:-0.02em;
+    max-width:780px; margin:0 auto 14px;
+  }
+  h1 .accent{ color:var(--blue); }
+
+  .lede{
+    font-size:16px; color:var(--ink-soft); font-weight:500;
+    max-width:520px; margin:0 auto; line-height:1.6;
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap:22px;
+    align-items:start;
+  }
+
+  .card{
+    background:var(--paper);
+    border-radius:var(--radius-lg);
+    border:1px solid #eef1fb;
+    box-shadow: 0 1px 2px rgba(18,24,38,0.03), 0 16px 40px -16px rgba(40,60,140,0.12);
+    padding:30px;
+  }
+
+  /* ---------- LEFT: CHART PANEL ---------- */
+  .chart-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:22px;
+  }
+  .chart-head h2{ font-size:17px; font-weight:800; letter-spacing:-0.01em; }
+  .chart-head .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; color:var(--ink-faint); font-weight:500;
+  }
+
+  .field{ margin-bottom:24px; }
+  .field:last-child{ margin-bottom:0; }
+
+  .field-top{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .field-label{
+    font-size:13px; font-weight:600; color:var(--ink);
+    display:flex; align-items:center; gap:8px;
+  }
+  .field-label .dot{
+    width:6px; height:6px; border-radius:50%; background:var(--blue); flex-shrink:0;
+  }
+
+  .field-value{
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px; font-weight:600; color:var(--blue);
+    background:var(--blue-dim); padding:4px 10px; border-radius:8px;
+    min-width:64px; text-align:center;
+  }
+
+  input[type="range"]{
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:6px; border-radius:6px;
+    background:linear-gradient(to right, var(--blue) 0%, var(--blue) var(--fill,50%), var(--line) var(--fill,50%), var(--line) 100%);
+    outline:none; cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:20px; height:20px; border-radius:50%;
+    background:#ffffff; border:3px solid var(--blue);
+    box-shadow:0 2px 6px rgba(47,91,255,0.35);
+    cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%;
+    background:#ffffff; border:3px solid var(--blue);
+    box-shadow:0 2px 6px rgba(47,91,255,0.35);
+    cursor:pointer; border:3px solid var(--blue);
+  }
+  input[type="range"]:focus-visible::-webkit-slider-thumb{
+    outline:2px solid var(--ink); outline-offset:2px;
+  }
+
+  .field-range{ display:flex; justify-content:space-between; font-size:10px; color:var(--ink-faint); margin-top:6px; font-family:'JetBrains Mono', monospace; }
+
+  .note{
+    margin-top:26px; padding-top:20px; border-top:1px dashed var(--line);
+    font-size:11.5px; color:var(--ink-faint); line-height:1.6;
+  }
+  .note strong{ color:var(--ink-soft); }
+
+  /* ---------- RIGHT: MONITOR PANEL ---------- */
+  .monitor{
+    background: linear-gradient(165deg, #121826 0%, #1b2438 100%);
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .monitor-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:6px; position:relative; z-index:2;
+  }
+  .monitor-label{
+    font-size:11px; font-weight:700; letter-spacing:0.09em; text-transform:uppercase;
+    color:rgba(255,255,255,0.55);
+    display:flex; align-items:center; gap:7px;
+  }
+  .live-dot{
+    width:7px; height:7px; border-radius:50%; background:var(--green);
+    box-shadow:0 0 0 0 rgba(0,187,136,0.6);
+    animation:livepulse 1.8s infinite;
+  }
+  @keyframes livepulse{
+    0%{ box-shadow:0 0 0 0 rgba(0,187,136,0.55); }
+    70%{ box-shadow:0 0 0 8px rgba(0,187,136,0); }
+    100%{ box-shadow:0 0 0 0 rgba(0,187,136,0); }
+  }
+
+  .ecg-wrap{
+    position:relative; height:64px; margin:6px 0 4px;
+    overflow:hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
+  .ecg-track{
+    position:absolute; top:0; left:0; height:100%;
+    width:200%;
+    display:flex;
+    animation: ecgmove 5s linear infinite;
+  }
+  .ecg-track svg{ height:100%; width:50%; flex-shrink:0; display:block; }
+  @keyframes ecgmove{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+  .readout-label{
+    font-size:13px; color:rgba(255,255,255,0.55); font-weight:500; margin-bottom:2px; position:relative; z-index:2;
+  }
+  .readout-amount{
+    font-family:'JetBrains Mono', monospace;
+    font-size:clamp(34px, 4.4vw, 50px);
+    font-weight:700; line-height:1; letter-spacing:-0.01em;
+    margin-bottom:4px; position:relative; z-index:2;
+    transition:color 0.4s ease;
+  }
+  .readout-amount sup{ font-size:0.4em; font-weight:600; margin-left:6px; color:rgba(255,255,255,0.5); }
+
+  .readout-year{
+    font-size:13px; color:rgba(255,255,255,0.55); margin-bottom:24px; position:relative; z-index:2;
+  }
+  .readout-year b{ color:rgba(255,255,255,0.85); font-family:'JetBrains Mono', monospace; font-weight:600; }
+
+  .severity-tag{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:11px; font-weight:700; padding:5px 12px; border-radius:100px;
+    margin-bottom:22px; position:relative; z-index:2;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+
+  .breakdown{ position:relative; z-index:2; display:flex; flex-direction:column; gap:14px; margin-bottom:26px; }
+  .b-row{ }
+  .b-top{ display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:7px; }
+  .b-top .b-name{ color:rgba(255,255,255,0.75); font-weight:500; }
+  .b-top .b-amount{ font-family:'JetBrains Mono', monospace; font-weight:600; color:#fff; }
+  .b-bar{ height:6px; border-radius:6px; background:rgba(255,255,255,0.1); overflow:hidden; }
+  .b-fill{ height:100%; border-radius:6px; transition:width 0.5s ease; }
+  .b-fill.f1{ background:#5b8cff; }
+  .b-fill.f2{ background:#ff8a65; }
+  .b-fill.f3{ background:#ffd166; }
+
+  .cta-box{
+    position:relative; z-index:2;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:16px;
+    padding:18px 18px 18px 18px;
+  }
+  .cta-box p{ font-size:13px; color:rgba(255,255,255,0.7); line-height:1.5; margin-bottom:14px; }
+  .cta-box p strong{ color:#fff; }
+  .cta-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background:#fff; color:var(--ink);
+    font-size:14.5px; font-weight:700;
+    padding:13px 18px; border-radius:11px;
+    text-decoration:none; width:100%;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .cta-btn:hover{ transform:translateY(-1px); box-shadow:0 8px 20px rgba(0,0,0,0.18); }
+  .cta-btn:focus-visible{ outline:2px solid #fff; outline-offset:3px; }
+  .cta-btn .arrow{ font-size:16px; }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    text-align:center; margin-top:30px;
+    font-size:11.5px; color:var(--ink-faint);
+  }
+  footer .stack{ font-weight:600; color:var(--ink-soft); }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:880px){
+    .grid{ grid-template-columns:1fr; }
+    .monitor{ order:-1; }
+    body{ padding:32px 16px 60px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ecg-track{ animation:none; }
+    .live-dot{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brandmark">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M24 4 L40 14 L40 34 L24 44 L8 34 L8 14 Z" fill="#2f5bff" opacity="0.12"/>
+        <path d="M24 10 L34 16 L34 32 L24 38 L14 32 L14 16 Z" fill="#2f5bff"/>
+        <circle cx="24" cy="24" r="5" fill="#fff"/>
+      </svg>
+      <span>Connectia<em>Care</em></span>
+    </div>
+    <div class="eyebrow">✦ Diagnóstico IA Connectia</div>
+    <h1>¿Cuánto dinero pierde tu clínica<br><span class="accent">sin que nadie lo note?</span></h1>
+    <p class="lede">Ajusta los datos de tu clínica y mira en tiempo real lo que se está escapando cada mes.</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- LEFT: INPUT CHART -->
+    <section class="card chart">
+      <div class="chart-head">
+        <h2>Tu clínica este mes</h2>
+        <span class="tag">5 CAMPOS</span>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label"><span class="dot"></span>Leads que recibes al mes</span>
+          <span class="field-value" id="val-leads">60</span>
+        </div>
+        <input type="range" id="leads" min="0" max="300" step="5" value="60">
+        <div class="field-range"><span>0</span><span>300</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label"><span class="dot"></span>Tasa de conversión actual</span>
+          <span class="field-value" id="val-conv">25%</span>
+        </div>
+        <input type="range" id="conv" min="1" max="80" step="1" value="25">
+        <div class="field-range"><span>1%</span><span>80%</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label"><span class="dot"></span>Ticket medio por tratamiento</span>
+          <span class="field-value" id="val-ticket">450€</span>
+        </div>
+        <input type="range" id="ticket" min="50" max="1500" step="10" value="450">
+        <div class="field-range"><span>50€</span><span>1.500€</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label"><span class="dot"></span>No-shows al mes</span>
+          <span class="field-value" id="val-noshow">8</span>
+        </div>
+        <input type="range" id="noshow" min="0" max="60" step="1" value="8">
+        <div class="field-range"><span>0</span><span>60</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label"><span class="dot"></span>Presupuestos sin cerrar al mes</span>
+          <span class="field-value" id="val-presup">12</span>
+        </div>
+        <input type="range" id="presup" min="0" max="80" step="1" value="12">
+        <div class="field-range"><span>0</span><span>80</span></div>
+      </div>
+
+      <div class="note">
+        <strong>Cómo lo calculamos:</strong> estimación basada en benchmarks medios del sector — un 30% de los leads se enfría sin respuesta inmediata, un sistema de recuperación automática evita el 40% de los no-shows actuales, y el seguimiento inteligente reactiva el 30% de los presupuestos sin cerrar. Tu resultado real puede variar.
+      </div>
+    </section>
+
+    <!-- RIGHT: MONITOR -->
+    <section class="card monitor">
+      <div class="monitor-head">
+        <span class="monitor-label"><span class="live-dot"></span>Monitor de fuga — en tiempo real</span>
+      </div>
+
+      <div class="ecg-wrap">
+        <div class="ecg-track" id="ecgTrack">
+          <svg viewBox="0 0 300 64" preserveAspectRatio="none"><polyline id="ecgLineA" points="0,32 30,32 38,32 44,10 50,54 56,18 62,32 70,32 110,32 118,32 124,10 130,54 136,18 142,32 150,32 190,32 198,32 204,10 210,54 216,18 222,32 230,32 270,32 278,32 284,10 290,54 296,18 300,32" fill="none" stroke="#5b8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 300 64" preserveAspectRatio="none"><polyline id="ecgLineB" points="0,32 30,32 38,32 44,10 50,54 56,18 62,32 70,32 110,32 118,32 124,10 130,54 136,18 142,32 150,32 190,32 198,32 204,10 210,54 216,18 222,32 230,32 270,32 278,32 284,10 290,54 296,18 300,32" fill="none" stroke="#5b8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="readout-label">Facturación que se escapa cada mes</div>
+      <div class="readout-amount" id="amountMonth">€0</div>
+      <div class="readout-year">Eso son <b id="amountYear">€0</b> al año</div>
+
+      <div class="severity-tag" id="severityTag">Fuga baja</div>
+
+      <div class="breakdown">
+        <div class="b-row">
+          <div class="b-top"><span class="b-name">Leads sin respuesta a tiempo</span><span class="b-amount" id="bAmount1">€0</span></div>
+          <div class="b-bar"><div class="b-fill f1" id="bFill1" style="width:0%"></div></div>
+        </div>
+        <div class="b-row">
+          <div class="b-top"><span class="b-name">No-shows sin recuperar</span><span class="b-amount" id="bAmount2">€0</span></div>
+          <div class="b-bar"><div class="b-fill f2" id="bFill2" style="width:0%"></div></div>
+        </div>
+        <div class="b-row">
+          <div class="b-top"><span class="b-name">Presupuestos sin seguimiento</span><span class="b-amount" id="bAmount3">€0</span></div>
+          <div class="b-bar"><div class="b-fill f3" id="bFill3" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <p>Esto no tiene por qué seguir pasando. <strong>IA Connectia</strong> cierra estos tres agujeros con agentes 24/7, ConnectiaCare y La Caja Negra.</p>
+        <a class="cta-btn" href="https://connectiacare.com" target="_blank" rel="noopener">Quiero el diagnóstico completo <span class="arrow">→</span></a>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <span class="stack">IA Connectia · ConnectiaCare · La Caja Negra</span><br>
+    Hecho para clínicas estéticas privadas
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  const ids = ["leads","conv","ticket","noshow","presup"];
+  const sliders = {};
+  ids.forEach(id => sliders[id] = document.getElementById(id));
+
+  const valLabels = {
+    leads: document.getElementById("val-leads"),
+    conv: document.getElementById("val-conv"),
+    ticket: document.getElementById("val-ticket"),
+    noshow: document.getElementById("val-noshow"),
+    presup: document.getElementById("val-presup"),
+  };
+
+  const fmtEUR = n => new Intl.NumberFormat('es-ES', { style:'currency', currency:'EUR', maximumFractionDigits:0 }).format(n);
+
+  function updateSliderFill(el){
+    const pct = ( (el.value - el.min) / (el.max - el.min) ) * 100;
+    el.style.setProperty('--fill', pct + '%');
+  }
+
+  function setEcgSpeed(seconds){
+    document.getElementById('ecgTrack').style.animationDuration = seconds + 's';
+  }
+
+  function setEcgColor(color){
+    [document.getElementById('ecgLineA'), document.getElementById('ecgLineB')].forEach(l => l.setAttribute('stroke', color));
+  }
+
+  const severityTag = document.getElementById('severityTag');
+  const amountMonth = document.getElementById('amountMonth');
+
+  function calculate(){
+    const leads = parseFloat(sliders.leads.value);
+    const conv = parseFloat(sliders.conv.value) / 100;
+    const ticket = parseFloat(sliders.ticket.value);
+    const noshow = parseFloat(sliders.noshow.value);
+    const presup = parseFloat(sliders.presup.value);
+
+    // Update slider labels
+    valLabels.leads.textContent = leads;
+    valLabels.conv.textContent = (conv*100) + '%';
+    valLabels.ticket.textContent = ticket + '€';
+    valLabels.noshow.textContent = noshow;
+    valLabels.presup.textContent = presup;
+
+    // Core estimation logic
+    const leadsPerdidos = leads * 0.30;
+    const pacientesPerdidas = leadsPerdidos * conv;
+    const perdidaLeads = pacientesPerdidas * ticket;
+
+    const perdidaNoShows = noshow * 0.40 * ticket;
+    const perdidaPresupuestos = presup * 0.30 * ticket;
+
+    const total = perdidaLeads + perdidaNoShows + perdidaPresupuestos;
+    const anual = total * 12;
+
+    // Update readouts
+    amountMonth.textContent = fmtEUR(Math.round(total));
+    document.getElementById('amountYear').textContent = fmtEUR(Math.round(anual));
+
+    document.getElementById('bAmount1').textContent = fmtEUR(Math.round(perdidaLeads));
+    document.getElementById('bAmount2').textContent = fmtEUR(Math.round(perdidaNoShows));
+    document.getElementById('bAmount3').textContent = fmtEUR(Math.round(perdidaPresupuestos));
+
+    const maxVal = Math.max(perdidaLeads, perdidaNoShows, perdidaPresupuestos, 1);
+    document.getElementById('bFill1').style.width = Math.min(100, (perdidaLeads/maxVal)*100) + '%';
+    document.getElementById('bFill2').style.width = Math.min(100, (perdidaNoShows/maxVal)*100) + '%';
+    document.getElementById('bFill3').style.width = Math.min(100, (perdidaPresupuestos/maxVal)*100) + '%';
+
+    // Severity styling
+    let sevColor, sevBg, sevText, ecgColor, ecgSpeed;
+    if(total < 1000){
+      sevColor = '#00bb88'; sevBg='rgba(0,187,136,0.16)'; sevText='Fuga baja'; ecgColor='#5dd9b3'; ecgSpeed=6;
+    } else if(total < 3000){
+      sevColor = '#f2a93b'; sevBg='rgba(242,169,59,0.18)'; sevText='Fuga moderada'; ecgColor='#f2c27a'; ecgSpeed=4;
+    } else {
+      sevColor = '#ff7a85'; sevBg='rgba(238,70,88,0.20)'; sevText='Fuga crítica'; ecgColor='#ff7a85'; ecgSpeed=2.4;
+    }
+    amountMonth.style.color = sevColor;
+    severityTag.style.color = sevColor;
+    severityTag.style.background = sevBg;
+    severityTag.textContent = sevText;
+    setEcgColor(ecgColor);
+    setEcgSpeed(ecgSpeed);
+  }
+
+  ids.forEach(id => {
+    const el = sliders[id];
+    updateSliderFill(el);
+    el.addEventListener('input', () => { updateSliderFill(el); calculate(); });
+  });
+
+  calculate();
+})();
+</script>
+
+</body>
+</html>
